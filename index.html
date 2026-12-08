@@ -1,93 +1,113 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-    <title>Nebula IPTV - Fast & Lightweight Live TV</title>
-    <meta name="description" content="Fast, ultra-lightweight, dark-themed live TV streaming web application designed as the web version of Nebula IPTV Android app." />
-    <meta name="theme-color" content="#0A0D14" />
+    <title>Nebula IPTV - Fast &amp; Lightweight Live TV</title>
+    <meta name="description" content="Standard IPTV web player: numbered channel guide, region &amp; category filters, favorites, and custom playlist source management." />
+    <meta name="theme-color" content="#0B0E14" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 5.5c0-2.2 2.4-3.5 4.3-2.3l16.2 10.5c1.8 1.1 1.8 3.7 0 4.8L10.3 29C8.4 30.2 6 28.9 6 26.7V5.5Z' fill='%237C4DFF'/%3E%3Cpath d='M14.1 11.1 21.2 16l-7.1 4.9v-9.8Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 5.5c0-2.2 2.4-3.5 4.3-2.3l16.2 10.5c1.8 1.1 1.8 3.7 0 4.8L10.3 29C8.4 30.2 6 28.9 6 26.7V5.5Z' fill='%237C5CFF'/%3E%3Cpath d='M14.1 11.1 21.2 16l-7.1 4.9v-9.8Z' fill='%23ffffff'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div id="app" class="nebula-app">
-      <!-- Left Sidebar Navigation Rail (Desktop & Tablet) -->
-      <nav class="nav-rail" aria-label="Main Navigation">
-        <div class="rail-brand">
-          <div class="rail-logo" aria-hidden="true">
+
+      <!-- ============================================================
+           TOP APP BAR (standard IPTV header)
+           Brand | Tab Nav | Region Picker + Refresh
+           ============================================================ -->
+      <header class="iptv-topbar" aria-label="Main navigation">
+        <div class="topbar-brand">
+          <div class="brand-logo" aria-hidden="true">
             <svg viewBox="0 0 32 32" focusable="false">
               <path d="M6 5.5c0-2.2 2.4-3.5 4.3-2.3l16.2 10.5c1.8 1.1 1.8 3.7 0 4.8L10.3 29C8.4 30.2 6 28.9 6 26.7V5.5Z" fill="currentColor" />
               <path d="M14.1 11.1 21.2 16l-7.1 4.9v-9.8Z" fill="#FFFFFF" />
             </svg>
           </div>
-          <div class="rail-title">Nebula<span>IPTV</span></div>
+          <div class="brand-name">Nebula<span>IPTV</span></div>
+          <div class="topbar-status" title="Live" aria-hidden="true"></div>
         </div>
 
-        <div class="rail-links">
-          <button type="button" class="rail-item is-active" data-tab="all" aria-label="All Channels" title="All Channels">
+        <!-- Tab navigation (desktop) -->
+        <nav class="topbar-tabs" aria-label="Views">
+          <button type="button" class="rail-item is-active" data-tab="all" aria-label="All Channels">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <rect x="3" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="3" width="7" height="7" rx="2" />
               <rect x="14" y="14" width="7" height="7" rx="2" />
               <rect x="3" y="14" width="7" height="7" rx="2" />
             </svg>
-            <span class="rail-label">All</span>
+            <span class="tab-label">All</span>
           </button>
 
-          <button type="button" class="rail-item" data-tab="favorites" aria-label="Favorites" title="Favorites">
+          <button type="button" class="rail-item" data-tab="favorites" aria-label="Favorites">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-            <span class="rail-label">Favorites</span>
-            <span id="railFavCount" class="rail-badge" hidden>0</span>
+            <span class="tab-label">Favorites</span>
+            <span id="railFavCount" class="tab-badge" hidden>0</span>
           </button>
 
-          <button type="button" class="rail-item" data-tab="settings" aria-label="Settings" title="Settings">
+          <button type="button" class="rail-item" data-tab="settings" aria-label="Settings">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
             </svg>
-            <span class="rail-label">Settings</span>
+            <span class="tab-label">Settings</span>
+          </button>
+        </nav>
+
+        <!-- Global actions: Region + Refresh -->
+        <div class="topbar-actions">
+          <button id="countryPickerBtn" type="button" class="region-trigger" aria-haspopup="dialog" aria-expanded="false" title="Select Region">
+            <span id="countryFlagEmoji" class="region-flag">🇧🇩</span>
+            <span id="countryLabel" class="region-name">Bangladesh</span>
+            <svg class="trigger-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <polyline points="6 9 12 15 18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
+          </button>
+
+          <button id="refreshFeedsBtn" type="button" class="refresh-feed-btn" aria-label="Refresh feeds" title="Refresh feeds">
+            <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            </svg>
           </button>
         </div>
+      </header>
 
-        <div class="rail-footer">
-          <div class="rail-status-dot" title="Nebula IPTV Live"></div>
-        </div>
-      </nav>
-
-      <!-- Main Dual-Pane Layout -->
+      <!-- ============================================================
+           MAIN DUAL-PANE AREA (player + channel guide)
+           ============================================================ -->
       <div class="app-main">
-        <!-- Dual Pane: Video Player Pane (Visible on All and Favorites) -->
-        <section id="playerPane" class="pane-player" aria-label="Live Video Player">
+
+        <!-- Persistent player pane -->
+        <section id="playerPane" class="pane-player" aria-label="Live video player">
           <div id="playerShell" class="video-container" tabindex="0">
-            <!-- Native Video Element -->
             <video id="player" playsinline preload="metadata"></video>
 
-            <!-- Center Overlay: Main Playback Controls, Spinner, Offline/Retry Notice -->
+            <!-- Center overlay: main playback controls, spinner, offline notice -->
             <div id="centerOverlay" class="player-center-overlay">
-              <!-- Centered Main Playback Controls: Prev, Play/Pause, Next -->
               <div id="mainControls" class="center-playback-controls">
-                <button id="prevBtn" type="button" class="playback-btn" aria-label="Previous Channel" title="Previous Channel (Left Arrow / P)">
+                <button id="prevBtn" type="button" class="playback-btn" aria-label="Previous channel" title="Previous channel (â† / P)">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <polygon points="19 20 9 12 19 4 19 20" fill="currentColor"/>
                     <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                   </svg>
                 </button>
 
-                <button id="playPauseBtn" type="button" class="playback-btn play-main-btn" aria-label="Play or Pause" title="Play / Pause (Space / K)">
+                <button id="playPauseBtn" type="button" class="playback-btn play-main-btn" aria-label="Play" aria-pressed="false" title="Play (Space / K)">
                   <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <polygon points="6 4 20 12 6 20 6 4" fill="currentColor"/>
                   </svg>
-                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>
                     <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/>
                   </svg>
                 </button>
 
-                <button id="nextBtn" type="button" class="playback-btn" aria-label="Next Channel" title="Next Channel (Right Arrow / N)">
+                <button id="nextBtn" type="button" class="playback-btn" aria-label="Next channel" title="Next channel (â†’ / N)">
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <polygon points="5 4 15 12 5 20 5 4" fill="currentColor"/>
                     <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -95,12 +115,10 @@
                 </button>
               </div>
 
-              <!-- Centered Loading Spinner -->
               <div id="playerSpinner" class="center-spinner" aria-hidden="true" hidden>
                 <div class="nebula-spinner-ring"></div>
               </div>
 
-              <!-- Centered Clean Retry Message / Offline Notice -->
               <div id="playerError" class="center-error-card" hidden>
                 <div class="error-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" focusable="false">
@@ -116,15 +134,16 @@
                     <polyline points="23 20 23 14 17 14"/>
                     <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
                   </svg>
-                  <span>Retry Channel</span>
+                  <span>Retry channel</span>
                 </button>
               </div>
             </div>
 
-            <!-- Bottom Secondary Bar: Active Channel Title + Red LIVE Badge (Left), Mute & Fullscreen (Right) -->
+            <!-- Lower-third bar: channel number + name + LIVE, mute &amp; fullscreen -->
             <div id="bottomBar" class="player-bottom-bar">
               <div class="bottom-bar-left">
-                <span class="live-badge" title="Live Broadcast">
+                <span id="playerChannelNumber" class="player-channel-number">00</span>
+                <span class="live-badge" title="Live broadcast">
                   <span class="live-dot" aria-hidden="true"></span>
                   <span class="live-text">LIVE</span>
                 </span>
@@ -132,20 +151,20 @@
               </div>
 
               <div class="bottom-bar-right">
-                <button id="muteBtn" type="button" class="player-tool-btn" aria-label="Mute or Unmute" title="Mute / Unmute (M)">
+                <button id="muteBtn" type="button" class="player-tool-btn" aria-label="Mute" aria-pressed="false" title="Mute (M)">
                   <svg class="icon-unmuted" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
                     <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>
                   </svg>
-                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden>
+                  <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/>
                     <line x1="23" y1="9" x2="17" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     <line x1="17" y1="9" x2="23" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                   </svg>
                 </button>
 
-                <button id="fullscreenBtn" type="button" class="player-tool-btn" aria-label="Toggle Fullscreen" title="Fullscreen (F)">
+                <button id="fullscreenBtn" type="button" class="player-tool-btn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
                   <svg class="icon-fs-enter" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                   </svg>
@@ -158,20 +177,19 @@
           </div>
         </section>
 
-        <!-- Dual Pane: Content Pane (All, Favorites, or Settings) -->
-        <main class="pane-content" aria-label="App Content">
-          <!-- VIEW: ALL TAB -->
-          <div id="viewAll" class="tab-view is-active" role="tabpanel" aria-labelledby="tab-all">
-            <!-- Top Controls Container -->
-            <div class="view-header">
-              <!-- Compact Search Input -->
+        <!-- Channel guide / views pane -->
+        <main class="pane-content" aria-label="Channel guide">
+
+          <!-- VIEW: ALL -->
+          <div id="viewAll" class="tab-view is-active" role="tabpanel" aria-label="All channels">
+            <div class="pane-toolbar">
               <div class="search-box">
                 <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/>
                   <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
                 <input id="searchInput" type="search" placeholder="Search channels or category..." autocomplete="off" spellcheck="false" aria-label="Search channels" />
-                <button id="clearSearchBtn" type="button" class="clear-search-btn" aria-label="Clear search text" hidden>
+                <button id="clearSearchBtn" type="button" class="clear-search-btn" aria-label="Clear search" hidden>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     <line x1="6" y1="6" x2="18" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -179,53 +197,27 @@
                 </button>
               </div>
 
-              <!-- Sleek Single-Line Control Bar: Country Dropdown Trigger, Category Dropdown Trigger, Refresh Button -->
-              <div class="single-line-control-bar">
-                <!-- Country Dropdown Trigger -->
-                <button id="countryPickerBtn" type="button" class="ctrl-bar-trigger country-trigger" aria-haspopup="dialog" aria-expanded="false" title="Select Country / Region">
-                  <span id="countryFlagEmoji" class="country-emoji">🇧🇩</span>
-                  <span id="countryLabel" class="ctrl-bar-text">Bangladesh</span>
-                  <svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <!-- Category filter (dropdown) -->
+              <div class="category-dropdown-wrapper">
+                <button id="categoryPickerBtn" type="button" class="filter-trigger" aria-haspopup="listbox" aria-expanded="false" title="Filter by category">
+                  <svg class="filter-tv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <rect x="2" y="7" width="20" height="15" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>
+                    <polyline points="17 2 12 7 7 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                  </svg>
+                  <span id="categoryLabel" class="filter-label">All</span>
+                  <svg class="trigger-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <polyline points="6 9 12 15 18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                   </svg>
                 </button>
-
-                <!-- Category Dropdown Trigger -->
-                <div class="category-dropdown-wrapper">
-                  <button id="categoryPickerBtn" type="button" class="ctrl-bar-trigger category-trigger" aria-haspopup="listbox" aria-expanded="false" title="Filter by Category">
-                    <svg class="cat-tv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      <rect x="2" y="7" width="20" height="15" rx="2" stroke="currentColor" stroke-width="2" fill="none"/>
-                      <polyline points="17 2 12 7 7 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    </svg>
-                    <span id="categoryLabel" class="ctrl-bar-text">All</span>
-                    <svg class="dropdown-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                      <polyline points="6 9 12 15 18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                    </svg>
-                  </button>
-
-                  <!-- Category Dropdown Menu (No Favorites) -->
-                  <div id="categoryMenu" class="dropdown-popover" role="listbox" aria-label="Categories" hidden></div>
-                </div>
-
-                <!-- Refresh Icon Button with 360-degree spin animation -->
-                <button id="refreshFeedsBtn" type="button" class="refresh-feed-btn" aria-label="Reload and refresh feeds" title="Refresh Feeds">
-                  <svg class="refresh-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                    <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-                  </svg>
-                </button>
+                <div id="categoryMenu" class="dropdown-popover" role="listbox" aria-label="Categories" hidden></div>
               </div>
 
-              <!-- Channel Count Header -->
-              <div class="count-meta-row">
-                <span id="allChannelsCount" class="channels-count-badge">Loading channels...</span>
-              </div>
+              <span id="allChannelsCount" class="channels-count-badge">Loading channels...</span>
             </div>
 
-            <!-- Scrollable Channel List (Compact Single-Column List) -->
             <div class="channel-scroll-area">
               <div id="allChannelsList" class="channel-list-column" role="list"></div>
 
-              <!-- Empty State for All Tab (No matches or all sources disabled) -->
               <div id="allEmptyState" class="empty-state-card" hidden>
                 <div class="empty-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" focusable="false">
@@ -233,23 +225,22 @@
                     <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                   </svg>
                 </div>
-                <h3 id="allEmptyTitle" class="empty-title">No Channels Available</h3>
-                <p id="allEmptyDesc" class="empty-desc">All playlist sources are currently disabled in Settings.</p>
-                <button id="allEmptyActionBtn" type="button" class="btn-primary-action">Open Settings</button>
+                <h3 id="allEmptyTitle" class="empty-title">No channels available</h3>
+                <p id="allEmptyDesc" class="empty-desc">All playlist sources are currently disabled.</p>
+                <button id="allEmptyActionBtn" type="button" class="btn-primary-action">Open settings</button>
               </div>
             </div>
           </div>
 
-          <!-- VIEW: FAVORITES TAB -->
-          <div id="viewFavorites" class="tab-view" role="tabpanel" aria-labelledby="tab-favorites" hidden>
-            <div class="view-header">
-              <!-- Search Favorites -->
+          <!-- VIEW: FAVORITES -->
+          <div id="viewFavorites" class="tab-view" role="tabpanel" aria-label="Favorites" hidden>
+            <div class="pane-toolbar">
               <div class="search-box">
                 <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/>
                   <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
-                <input id="favSearchInput" type="search" placeholder="Search favorite channels..." autocomplete="off" spellcheck="false" aria-label="Search favorites" />
+                <input id="favSearchInput" type="search" placeholder="Search favorites..." autocomplete="off" spellcheck="false" aria-label="Search favorites" />
                 <button id="clearFavSearchBtn" type="button" class="clear-search-btn" aria-label="Clear favorite search" hidden>
                   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                     <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -258,54 +249,47 @@
                 </button>
               </div>
 
-              <!-- Channel Count Header -->
-              <div class="count-meta-row">
-                <span id="favChannelsCount" class="channels-count-badge">0 Favorites</span>
-              </div>
+              <span id="favChannelsCount" class="channels-count-badge">0 Favorites</span>
             </div>
 
-            <!-- Scrollable Favorites List -->
             <div class="channel-scroll-area">
               <div id="favChannelsList" class="channel-list-column" role="list"></div>
 
-              <!-- Empty State for Favorites -->
               <div id="favEmptyState" class="empty-state-card" hidden>
                 <div class="empty-icon gold" aria-hidden="true">
                   <svg viewBox="0 0 24 24" focusable="false">
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor"/>
                   </svg>
                 </div>
-                <h3 class="empty-title">No Favorite Channels Yet</h3>
-                <p class="empty-desc">Tap the gold star icon on any channel in the All tab to save it here for instant cross-country access.</p>
-                <button id="browseAllBtn" type="button" class="btn-primary-action">Browse Channels</button>
+                <h3 class="empty-title">No favorite channels yet</h3>
+                <p class="empty-desc">Tap the star on any channel to pin it here for instant cross-region access.</p>
+                <button id="browseAllBtn" type="button" class="btn-primary-action">Browse channels</button>
               </div>
             </div>
           </div>
 
-          <!-- VIEW: SETTINGS TAB -->
-          <div id="viewSettings" class="tab-view settings-view" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <!-- VIEW: SETTINGS -->
+          <div id="viewSettings" class="tab-view settings-view" role="tabpanel" aria-label="Settings" hidden>
             <div class="settings-scroll-container">
-              <!-- Source Management Section -->
+
               <section class="settings-section" aria-labelledby="sourceHeading">
                 <div class="section-title-bar">
                   <div>
-                    <h2 id="sourceHeading" class="section-heading">Source Management</h2>
-                    <p class="section-subtext">Configure live stream playlist providers and custom feeds</p>
+                    <h2 id="sourceHeading" class="section-heading">Source management</h2>
+                    <p class="section-subtext">Configure live-stream playlist providers and custom feeds</p>
                   </div>
                   <div id="sourceMergeStatusBadge" class="source-status-badge">
                     <span class="badge-dot"></span>
-                    <span id="sourceMergeStatusText">Sources Merged Active</span>
+                    <span id="sourceMergeStatusText">Sources merged active</span>
                   </div>
                 </div>
 
-                <!-- Built-in Sources -->
                 <div class="settings-group">
                   <div class="group-header">
-                    <h3 class="group-title">Built-in Sources</h3>
-                    <span class="group-note">Official IPTV providers enabled by default</span>
+                    <h3 class="group-title">Built-in sources</h3>
+                    <span class="group-note">Official IPTV providers, enabled by default</span>
                   </div>
 
-                  <!-- Provider Card 1: iptv-org -->
                   <div class="source-card">
                     <div class="source-info">
                       <div class="source-header-row">
@@ -318,7 +302,7 @@
                           Built-in
                         </span>
                       </div>
-                      <p class="source-desc">Global open-source community IPTV playlists across countries &amp; categories (M3U format).</p>
+                      <p class="source-desc">Global open-source community IPTV playlists across countries &amp; categories (M3U).</p>
                     </div>
                     <div class="source-switch-area">
                       <label class="toggle-switch">
@@ -328,7 +312,6 @@
                     </div>
                   </div>
 
-                  <!-- Provider Card 2: LiveTVCollector -->
                   <div class="source-card">
                     <div class="source-info">
                       <div class="source-header-row">
@@ -341,7 +324,7 @@
                           Built-in
                         </span>
                       </div>
-                      <p class="source-desc">Curated multi-region fast live TV feeds by bugsfreeweb (JSON format).</p>
+                      <p class="source-desc">Curated multi-region fast live TV feeds by bugsfreeweb (JSON).</p>
                     </div>
                     <div class="source-switch-area">
                       <label class="toggle-switch">
@@ -352,37 +335,58 @@
                   </div>
                 </div>
 
-                <!-- Custom Sources -->
+                <div class="settings-group">
+                  <div class="group-header">
+                    <div>
+                      <h3 class="group-title">Playback preferences</h3>
+                      <span class="group-note">Control how channel playback issues are handled</span>
+                    </div>
+                  </div>
+
+                  <div class="source-card">
+                    <div class="source-info">
+                      <div class="source-header-row">
+                        <span class="source-name">Hide broken channels</span>
+                      </div>
+                      <p class="source-desc">Automatically hide channels that fail to play, and auto-skip to the next channel if a stream does not start within 12 seconds. On by default.</p>
+                    </div>
+                    <div class="source-switch-area">
+                      <label class="toggle-switch">
+                        <input id="toggleHideBrokenChannels" type="checkbox" checked aria-label="Hide broken channels automatically" />
+                        <span class="toggle-slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
                 <div class="settings-group">
                   <div class="group-header custom-group-header">
                     <div>
-                      <h3 class="group-title">Custom Sources</h3>
-                      <span class="group-note">Add your own M3U, M3U8, or JSON stream playlists</span>
+                      <h3 class="group-title">Custom sources</h3>
+                      <span class="group-note">Add your own M3U, M3U8, or JSON playlists</span>
                     </div>
                     <button id="addSourceBtn" type="button" class="btn-add-source">
                       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                         <line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                         <line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                       </svg>
-                      <span>Add Source</span>
+                      <span>Add source</span>
                     </button>
                   </div>
 
                   <div id="customSourcesList" class="custom-sources-list"></div>
 
                   <div id="noCustomSourcesNotice" class="no-custom-notice">
-                    <p>No custom playlist feeds added yet. Tap <strong>Add Source</strong> above to merge your personal M3U/JSON playlists.</p>
+                    <p>No custom playlist feeds added yet. Tap <strong>Add source</strong> to merge your personal M3U/JSON playlists.</p>
                   </div>
                 </div>
               </section>
 
-              <!-- Credits Section -->
               <section class="settings-section credits-section" aria-labelledby="creditsHeading">
                 <div class="section-title-bar">
-                  <h2 id="creditsHeading" class="section-heading">Credits &amp; Acknowledgements</h2>
+                  <h2 id="creditsHeading" class="section-heading">Credits &amp; acknowledgements</h2>
                 </div>
 
-                <!-- Built-in Feed Credits -->
                 <div class="credits-grid">
                   <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noopener noreferrer" class="credit-card-link">
                     <div class="credit-card-icon">
@@ -393,7 +397,7 @@
                     <div class="credit-card-info">
                       <span class="credit-name">iptv-org</span>
                       <span class="credit-desc">Community-driven live IPTV playlist repository</span>
-                      <span class="credit-url">github.com/iptv-org/iptv ↗</span>
+                      <span class="credit-url">github.com/iptv-org/iptv â†—</span>
                     </div>
                   </a>
 
@@ -407,12 +411,11 @@
                     <div class="credit-card-info">
                       <span class="credit-name">LiveTVCollector</span>
                       <span class="credit-desc">Multi-region live streaming collector &amp; feeds</span>
-                      <span class="credit-url">github.com/bugsfreeweb/LiveTVCollector ↗</span>
+                      <span class="credit-url">github.com/bugsfreeweb/LiveTVCollector â†—</span>
                     </div>
                   </a>
                 </div>
 
-                <!-- Highlighted Developer Credit Card -->
                 <div class="developer-highlight-card">
                   <div class="developer-glow-layer"></div>
                   <div class="developer-content">
@@ -422,11 +425,11 @@
                       </svg>
                     </div>
                     <div class="dev-details">
-                      <span class="dev-role">Developer &amp; Maintainer</span>
+                      <span class="dev-role">Developer &amp; maintainer</span>
                       <h3 class="dev-name">Tamim Ahasan Rijon</h3>
-                      <p class="dev-bio">Designed &amp; crafted Nebula IPTV as a high-performance web live streaming platform.</p>
+                      <p class="dev-bio">Designed &amp; crafted Nebula IPTV as a high-performance web live-streaming platform.</p>
                       <a href="https://github.com/tamim-ar" target="_blank" rel="noopener noreferrer" class="dev-link-btn">
-                        <span>Visit GitHub Profile</span>
+                        <span>Visit GitHub profile</span>
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                           <line x1="7" y1="17" x2="17" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                           <polyline points="7 7 17 7 17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -441,9 +444,9 @@
         </main>
       </div>
 
-      <!-- Mobile Bottom Navigation Bar (All, Favorites, Settings) -->
-      <nav class="mobile-bottom-bar" aria-label="Mobile Navigation">
-        <button type="button" class="mobile-nav-btn is-active" data-tab="all" aria-label="All Channels">
+      <!-- Mobile bottom navigation -->
+      <nav class="mobile-bottom-bar" aria-label="Mobile navigation">
+        <button type="button" class="mobile-nav-btn is-active" data-tab="all" aria-label="All channels">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <rect x="3" y="3" width="7" height="7" rx="2" />
             <rect x="14" y="3" width="7" height="7" rx="2" />
@@ -472,13 +475,13 @@
         </button>
       </nav>
 
-      <!-- Country Picker Modal (Searchable, Bangladesh Pinned at Top, A-Z Sorted) -->
+      <!-- Country picker modal -->
       <div id="countryModal" class="nebula-modal-backdrop" hidden>
         <div class="nebula-modal" role="dialog" aria-modal="true" aria-labelledby="countryModalTitle">
           <div class="modal-header">
             <div class="modal-title-wrap">
-              <h3 id="countryModalTitle" class="modal-title">Select Region / Country</h3>
-              <span id="countryModalSubtitle" class="modal-subtext">38 Regions Supported</span>
+              <h3 id="countryModalTitle" class="modal-title">Select region</h3>
+              <span id="countryModalSubtitle" class="modal-subtext">38 regions supported</span>
             </div>
             <button id="closeCountryModalBtn" type="button" class="modal-close-btn" aria-label="Close modal">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -493,25 +496,23 @@
               <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
-            <input id="countrySearchInput" type="search" placeholder="Search countries or regions..." autocomplete="off" spellcheck="false" aria-label="Search countries" />
+            <input id="countrySearchInput" type="search" placeholder="Search regions..." autocomplete="off" spellcheck="false" aria-label="Search regions" />
           </div>
 
           <div class="modal-body">
-            <!-- Pinned Section: Bangladesh -->
             <div id="pinnedCountrySection" class="country-section">
               <div class="section-label">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
                 </svg>
-                <span>Pinned Region</span>
+                <span>Pinned region</span>
               </div>
               <div id="pinnedCountryList" class="country-items-wrap"></div>
             </div>
 
-            <!-- Alphabetical Regions Section -->
             <div class="country-section">
               <div class="section-label">
-                <span>All Supported Regions (A &rarr; Z)</span>
+                <span>All supported regions (A â†’ Z)</span>
               </div>
               <div id="alphaCountryList" class="country-items-wrap"></div>
             </div>
@@ -523,11 +524,11 @@
         </div>
       </div>
 
-      <!-- Add Custom Source Modal -->
+      <!-- Add custom source modal -->
       <div id="addSourceModal" class="nebula-modal-backdrop" hidden>
         <div class="nebula-modal" role="dialog" aria-modal="true" aria-labelledby="addSourceTitle">
           <div class="modal-header">
-            <h3 id="addSourceTitle" class="modal-title">Add Custom Playlist Feed</h3>
+            <h3 id="addSourceTitle" class="modal-title">Add custom playlist feed</h3>
             <button id="closeAddSourceModalBtn" type="button" class="modal-close-btn" aria-label="Close modal">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                 <line x1="18" y1="6" x2="6" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -538,29 +539,29 @@
 
           <form id="addSourceForm" class="modal-form" novalidate>
             <div class="form-field">
-              <label for="customSourceName" class="field-label">Source Name <span class="req">*</span></label>
+              <label for="customSourceName" class="field-label">Source name <span class="req">*</span></label>
               <input id="customSourceName" type="text" class="form-input" placeholder="e.g. My Sports Feed" required autocomplete="off" />
             </div>
 
             <div class="form-field">
-              <label for="customSourceUrl" class="field-label">Playlist Stream URL <span class="req">*</span></label>
+              <label for="customSourceUrl" class="field-label">Playlist stream URL <span class="req">*</span></label>
               <input id="customSourceUrl" type="url" class="form-input" placeholder="https://example.com/playlist.m3u8 or .json" required autocomplete="off" spellcheck="false" />
-              <span class="field-help">Valid HTTP or HTTPS playlist URL (M3U, M3U8, or JSON format)</span>
+              <span class="field-help">Valid HTTP or HTTPS playlist URL (M3U, M3U8, or JSON)</span>
             </div>
 
             <div class="form-field">
-              <label for="customSourceScope" class="field-label">Country Scope</label>
+              <label for="customSourceScope" class="field-label">Country scope</label>
               <select id="customSourceScope" class="form-select">
-                <option value="all">All Countries (Merge)</option>
+                <option value="all">🌍 All Countries (Merge)</option>
               </select>
-              <span class="field-help">Merge into all countries or bind to a specific region</span>
+              <span class="field-help">Merge into all regions or bind to a specific one</span>
             </div>
 
             <div id="addSourceError" class="form-error" hidden></div>
 
             <div class="modal-actions">
               <button id="cancelAddSourceBtn" type="button" class="btn-secondary-action">Cancel</button>
-              <button id="submitAddSourceBtn" type="submit" class="btn-primary-action">Save Source</button>
+              <button id="submitAddSourceBtn" type="submit" class="btn-primary-action">Save source</button>
             </div>
           </form>
         </div>
@@ -572,3 +573,4 @@
     <script src="app.js"></script>
   </body>
 </html>
+

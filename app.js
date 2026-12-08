@@ -13,14 +13,14 @@
   // ---------------------------------------------------------------------------
   const SUPPORTED_REGIONS = [
     { id: 'bd', name: 'Bangladesh', flag: '🇧🇩', liveTv: 'Bangladesh', iptvOrg: 'countries/bd.m3u' },
-    { id: 'ara', name: 'Arabic', flag: '🇸🇦', liveTv: 'Arabic', iptvOrg: 'languages/ara.m3u' },
+    { id: 'ara', name: 'Arabic', flag: '🌐', liveTv: 'Arabic', iptvOrg: 'languages/ara.m3u' },
     { id: 'ar', name: 'Argentina', flag: '🇦🇷', liveTv: null, iptvOrg: 'countries/ar.m3u' },
     { id: 'au', name: 'Australia', flag: '🇦🇺', liveTv: null, iptvOrg: 'countries/au.m3u' },
     { id: 'bh', name: 'Bahrain', flag: '🇧🇭', liveTv: 'Bahrain', iptvOrg: 'countries/bh.m3u' },
     { id: 'br', name: 'Brazil', flag: '🇧🇷', liveTv: 'Brazil', iptvOrg: 'countries/br.m3u' },
     { id: 'ca', name: 'Canada', flag: '🇨🇦', liveTv: 'Canada', iptvOrg: 'countries/ca.m3u' },
     { id: 'cn', name: 'China', flag: '🇨🇳', liveTv: 'China', iptvOrg: 'countries/cn.m3u' },
-    { id: 'coll', name: 'Collection', flag: '📁', liveTv: 'Collection', iptvOrg: null },
+    { id: 'coll', name: 'Collection', flag: '🗂️', liveTv: 'Collection', iptvOrg: null },
     { id: 'eg', name: 'Egypt', flag: '🇪🇬', liveTv: 'Egypt', iptvOrg: 'countries/eg.m3u' },
     { id: 'fr', name: 'France', flag: '🇫🇷', liveTv: 'France', iptvOrg: 'countries/fr.m3u' },
     { id: 'de', name: 'Germany', flag: '🇩🇪', liveTv: null, iptvOrg: 'countries/de.m3u' },
@@ -31,7 +31,7 @@
     { id: 'jp', name: 'Japan', flag: '🇯🇵', liveTv: null, iptvOrg: 'countries/jp.m3u' },
     { id: 'my', name: 'Malaysia', flag: '🇲🇾', liveTv: 'Malaysia', iptvOrg: 'countries/my.m3u' },
     { id: 'mx', name: 'Mexico', flag: '🇲🇽', liveTv: 'Mexico', iptvOrg: 'countries/mx.m3u' },
-    { id: 'mix', name: 'Mixed', flag: '🔀', liveTv: 'Mixed', iptvOrg: null },
+    { id: 'mix', name: 'Mixed', flag: '🧩', liveTv: 'Mixed', iptvOrg: null },
     { id: 'np', name: 'Nepal', flag: '🇳🇵', liveTv: 'Nepal', iptvOrg: 'countries/np.m3u' },
     { id: 'pk', name: 'Pakistan', flag: '🇵🇰', liveTv: 'Pakistan', iptvOrg: 'countries/pk.m3u' },
     { id: 'pe', name: 'Peru', flag: '🇵🇪', liveTv: 'Peru', iptvOrg: 'countries/pe.m3u' },
@@ -49,7 +49,7 @@
     { id: 'us', name: 'USA', flag: '🇺🇸', liveTv: 'USA', iptvOrg: 'countries/us.m3u' },
     { id: 've', name: 'Venezuela', flag: '🇻🇪', liveTv: 'Venezuela', iptvOrg: 'countries/ve.m3u' },
     { id: 'vn', name: 'Vietnam', flag: '🇻🇳', liveTv: 'Vietnam', iptvOrg: 'countries/vn.m3u' },
-    { id: 'world', name: 'Worldwide', flag: '🌐', liveTv: 'Worldwide', iptvOrg: 'index.m3u' }
+    { id: 'world', name: 'Worldwide', flag: '🌍', liveTv: 'Worldwide', iptvOrg: 'index.m3u' }
   ];
 
   // Preferred category order for display
@@ -63,7 +63,9 @@
     COUNTRY: 'nebula_country',
     FAVORITES: 'nebula_favorites',
     SOURCES: 'nebula_sources',
-    CUSTOM_SOURCES: 'nebula_custom_sources'
+    CUSTOM_SOURCES: 'nebula_custom_sources',
+    BROKEN_CHANNELS: 'nebula_broken_channels',
+    HIDE_BROKEN: 'nebula_hide_broken'
   };
 
   // Vibrant Gradient Palettes for Monogram Fallback Badges
@@ -98,7 +100,13 @@
     hls: null,
     idleTimer: null,
     currentChannelIndex: -1,
-    activeFetchToken: 0
+    activeFetchToken: 0,
+    brokenChannelKeys: loadBrokenChannelKeys(), // Set of clean stream keys
+    hideBrokenChannels: loadHideBrokenChannels(),
+    loadAttemptId: 0,
+    loadTimeoutId: null,
+    loadTimeoutMs: 12000,
+    autoSkipTriedKeys: new Set()
   };
 
   // ---------------------------------------------------------------------------
@@ -128,6 +136,7 @@
     playerRetryBtn: document.getElementById('playerRetryBtn'),
     bottomBar: document.getElementById('bottomBar'),
     playerChannelTitle: document.getElementById('playerChannelTitle'),
+    playerChannelNumber: document.getElementById('playerChannelNumber'),
     muteBtn: document.getElementById('muteBtn'),
     fullscreenBtn: document.getElementById('fullscreenBtn'),
 
@@ -161,6 +170,7 @@
     sourceMergeStatusText: document.getElementById('sourceMergeStatusText'),
     toggleIptvOrg: document.getElementById('toggleIptvOrg'),
     toggleLiveTvCollector: document.getElementById('toggleLiveTvCollector'),
+    toggleHideBrokenChannels: document.getElementById('toggleHideBrokenChannels'),
     addSourceBtn: document.getElementById('addSourceBtn'),
     customSourcesList: document.getElementById('customSourcesList'),
     noCustomSourcesNotice: document.getElementById('noCustomSourcesNotice'),
@@ -253,6 +263,51 @@
     } catch {}
   }
 
+  function loadBrokenChannelKeys() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.BROKEN_CHANNELS) || '[]');
+      return new Set(Array.isArray(saved) ? saved.filter(Boolean) : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveBrokenChannelKeys() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.BROKEN_CHANNELS, JSON.stringify(Array.from(state.brokenChannelKeys)));
+    } catch {}
+  }
+
+  function loadHideBrokenChannels() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.HIDE_BROKEN);
+      if (raw === null) return true; // default ON
+      const saved = JSON.parse(raw);
+      return saved === true;
+    } catch {
+      return true;
+    }
+  }
+
+  function saveHideBrokenChannels() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.HIDE_BROKEN, JSON.stringify(!!state.hideBrokenChannels));
+    } catch {}
+  }
+
+  function isBrokenChannel(channel) {
+    return !!(channel && channel.url && state.brokenChannelKeys.has(getCleanStreamKey(channel.url)));
+  }
+
+  function markChannelBroken(channel) {
+    if (!channel || !channel.url) return false;
+    const key = getCleanStreamKey(channel.url);
+    if (!key || state.brokenChannelKeys.has(key)) return false;
+    state.brokenChannelKeys.add(key);
+    saveBrokenChannelKeys();
+    return true;
+  }
+
   // ---------------------------------------------------------------------------
   // 5. Utility Functions & Normalization
   // ---------------------------------------------------------------------------
@@ -291,6 +346,40 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function getRegionFlagCode(region) {
+    if (!region) return '';
+    const map = {
+      bd: 'bd', ar: 'ar', au: 'au', bh: 'bh', br: 'br', ca: 'ca', cn: 'cn', eg: 'eg', fr: 'fr',
+      de: 'de', in: 'in', id: 'id', il: 'il', it: 'it', jp: 'jp', my: 'my', mx: 'mx', np: 'np',
+      pk: 'pk', pe: 'pe', pt: 'pt', qa: 'qa', ru: 'ru', sa: 'sa', kr: 'kr', es: 'es', th: 'th',
+      tr: 'tr', ae: 'ae', uk: 'gb', us: 'us', ve: 've', vn: 'vn'
+    };
+    return map[region.id] || '';
+  }
+
+  function renderRegionFlag(targetEl, region, extraClass = '') {
+    if (!targetEl) return;
+    const code = getRegionFlagCode(region);
+    targetEl.innerHTML = '';
+    if (code) {
+      const img = document.createElement('img');
+      img.className = `flag-img ${extraClass}`.trim();
+      img.src = `https://flagcdn.com/24x18/${code}.png`;
+      img.srcset = `https://flagcdn.com/48x36/${code}.png 2x`;
+      img.alt = `${region.name} flag`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.width = 24;
+      img.height = 18;
+      img.onerror = () => {
+        targetEl.textContent = region.flag || '';
+      };
+      targetEl.appendChild(img);
+      return;
+    }
+    targetEl.textContent = (region && region.flag) || '🌐';
   }
 
   function getInitials(name) {
@@ -610,6 +699,8 @@
   function initPlayer() {
     // Media error handling
     elements.player.addEventListener('error', () => {
+      // Ignore empty src errors
+      if (!elements.player.currentSrc && !elements.player.getAttribute('src')) return;
       showPlayerError('Stream is offline or format unsupported');
     });
 
@@ -617,7 +708,13 @@
       elements.playerSpinner.hidden = false;
     });
 
+    elements.player.addEventListener('play', () => {
+      state.isPlaying = true;
+      updatePlayPauseButton(true);
+    });
+
     elements.player.addEventListener('playing', () => {
+      clearLoadTimeout();
       elements.playerSpinner.hidden = true;
       elements.playerError.hidden = true;
       state.isPlaying = true;
@@ -630,6 +727,17 @@
       state.isPlaying = false;
       updatePlayPauseButton(false);
       showPlayerControls();
+    });
+
+    elements.player.addEventListener('ended', () => {
+      state.isPlaying = false;
+      updatePlayPauseButton(false);
+      showPlayerControls();
+    });
+
+    elements.player.addEventListener('volumechange', () => {
+      state.isMuted = elements.player.muted || elements.player.volume === 0;
+      updateMuteButton(state.isMuted);
     });
 
     // Retry Button
@@ -680,20 +788,32 @@
 
     // Keyboard Shortcuts (Desktop)
     window.addEventListener('keydown', handleKeyboardShortcuts);
+
+    // Sync initial control states with the actual media element.
+    updatePlayPauseButton(!elements.player.paused);
+    state.isMuted = elements.player.muted || elements.player.volume === 0;
+    updateMuteButton(state.isMuted);
   }
 
-  function playChannel(channel) {
+  function playChannel(channel, options = {}) {
     if (!channel || !channel.url) return;
+    const opts = options || {};
+    const isManualSelection = !opts.fromAutoSkip;
+    if (isManualSelection) {
+      state.autoSkipTriedKeys.clear();
+    }
+
     state.selectedChannel = channel;
+    const attemptId = ++state.loadAttemptId;
 
-    // Update bottom bar title
-    elements.playerChannelTitle.textContent = channel.name;
-    elements.playerError.hidden = true;
-    elements.playerSpinner.hidden = false;
-
-    // Update index in currently rendered list
+    // Update bottom bar title + channel number
     const currentList = state.activeTab === 'favorites' ? getFilteredFavorites() : getFilteredChannels();
     state.currentChannelIndex = currentList.findIndex((c) => c.url === channel.url);
+    elements.playerChannelTitle.textContent = channel.name;
+    updatePlayerChannelNumber();
+    elements.playerError.hidden = true;
+    elements.playerSpinner.hidden = false;
+    clearLoadTimeout();
 
     // Destroy existing Hls instance
     if (state.hls) {
@@ -702,6 +822,7 @@
     }
 
     const streamUrl = channel.url;
+    startLoadTimeout(attemptId, channel);
 
     // Check HLS.js support
     if (window.Hls && window.Hls.isSupported() && !/\.(mp4|webm)(\?.*)?$/i.test(streamUrl)) {
@@ -710,7 +831,13 @@
         lowLatencyMode: true,
         backBufferLength: 60,
         maxBufferLength: 30,
-        maxMaxBufferLength: 60
+        maxMaxBufferLength: 60,
+        manifestLoadingTimeOut: 10000,
+        manifestLoadingMaxRetry: 1,
+        levelLoadingTimeOut: 10000,
+        levelLoadingMaxRetry: 1,
+        fragLoadingTimeOut: 10000,
+        fragLoadingMaxRetry: 1
       });
 
       state.hls = hls;
@@ -718,6 +845,7 @@
       hls.attachMedia(elements.player);
 
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        if (attemptId !== state.loadAttemptId) return;
         elements.player.play().catch(() => {
           // Autoplay policy: try muted
           elements.player.muted = true;
@@ -728,16 +856,19 @@
       });
 
       hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (data.fatal) {
+        if (attemptId !== state.loadAttemptId) return;
+        if (data && data.fatal) {
           switch (data.type) {
             case window.Hls.ErrorTypes.NETWORK_ERROR:
-              hls.startLoad();
+              // Try one quick recover; overall timeout will auto-skip if it still doesn't start.
+              try { hls.startLoad(); } catch {}
               break;
             case window.Hls.ErrorTypes.MEDIA_ERROR:
-              hls.recoverMediaError();
+              try { hls.recoverMediaError(); } catch {}
               break;
             default:
-              hls.destroy();
+              try { hls.destroy(); } catch {}
+              if (state.hls === hls) state.hls = null;
               showPlayerError('Stream is offline or unreachable');
               break;
           }
@@ -747,6 +878,7 @@
       // Native Safari / HTML5 video fallback
       elements.player.src = streamUrl;
       elements.player.play().catch(() => {
+        if (attemptId !== state.loadAttemptId) return;
         elements.player.muted = true;
         state.isMuted = true;
         updateMuteButton(true);
@@ -759,43 +891,184 @@
     updateActiveChannelHighlights();
   }
 
-  function showPlayerError(message) {
+  function updatePlayerChannelNumber() {
+    if (!elements.playerChannelNumber) return;
+    const num =
+      state.currentChannelIndex >= 0
+        ? state.currentChannelIndex + 1
+        : state.selectedChannel && state.selectedChannel.channelNumber
+          ? state.selectedChannel.channelNumber
+          : 0;
+    elements.playerChannelNumber.textContent = num > 0 ? String(num).padStart(2, '0') : '--';
+  }
+
+  function clearLoadTimeout() {
+    if (state.loadTimeoutId) {
+      clearTimeout(state.loadTimeoutId);
+      state.loadTimeoutId = null;
+    }
+  }
+
+  function getPlayableChannels() {
+    const list = state.activeTab === 'favorites' ? getFilteredFavorites() : getFilteredChannels();
+    return list.filter((ch) => {
+      const key = getCleanStreamKey(ch.url);
+      if (!key) return false;
+      if (state.hideBrokenChannels && isBrokenChannel(ch)) return false;
+      if (state.autoSkipTriedKeys.has(key)) return false;
+      return true;
+    });
+  }
+
+  function getNextAutoSkipChannel(failedChannel) {
+    const list = (state.activeTab === 'favorites' ? getFilteredFavorites() : getFilteredChannels())
+      .filter((ch) => !(state.hideBrokenChannels && isBrokenChannel(ch)));
+    if (!list.length) return null;
+
+    const failedKey = getCleanStreamKey(failedChannel && failedChannel.url);
+    let startIdx = list.findIndex((ch) => getCleanStreamKey(ch.url) === failedKey);
+    if (startIdx < 0) startIdx = 0;
+
+    for (let step = 1; step <= list.length; step++) {
+      const idx = (startIdx + step) % list.length;
+      const candidate = list[idx];
+      const key = getCleanStreamKey(candidate && candidate.url);
+      if (!key) continue;
+      if (state.autoSkipTriedKeys.has(key)) continue;
+      return candidate;
+    }
+    return null;
+  }
+
+  function startLoadTimeout(attemptId, channel) {
+    clearLoadTimeout();
+    const targetKey = getCleanStreamKey(channel && channel.url);
+    state.loadTimeoutId = setTimeout(() => {
+      if (attemptId !== state.loadAttemptId) return;
+      if (!state.selectedChannel) return;
+      const currentKey = getCleanStreamKey(state.selectedChannel.url);
+      if (targetKey && currentKey !== targetKey) return;
+
+      // If playback already started, do nothing.
+      if (!elements.player.paused && !elements.player.ended && elements.player.readyState >= 2) return;
+      if (state.isPlaying) return;
+
+      if (targetKey) state.autoSkipTriedKeys.add(targetKey);
+
+      if (state.hideBrokenChannels) {
+        markChannelBroken(state.selectedChannel);
+        renderCategoriesDropdown();
+        renderAllChannels();
+        renderFavorites();
+      }
+
+      // Try next playable channel automatically (10-15s no-load rule).
+      const nextChannel = getNextAutoSkipChannel(state.selectedChannel);
+      if (nextChannel) {
+        playChannel(nextChannel, { fromAutoSkip: true });
+        return;
+      }
+
+      // No more playable channels in this view.
+      clearLoadTimeout();
+      if (state.hls) {
+        state.hls.destroy();
+        state.hls = null;
+      }
+      elements.player.removeAttribute('src');
+      elements.player.load();
+      showPlayerError('No playable channels found in this list', { fromAutoSkip: true });
+    }, state.loadTimeoutMs);
+  }
+
+  function showPlayerError(message, options = {}) {
+    const opts = options || {};
+    clearLoadTimeout();
     elements.playerSpinner.hidden = true;
     elements.playerErrorText.textContent = message || 'Stream is offline or unreachable';
     elements.playerError.hidden = false;
     showPlayerControls();
+
+    if (state.hideBrokenChannels && state.selectedChannel) {
+      const wasMarked = markChannelBroken(state.selectedChannel);
+      if (wasMarked) {
+        renderCategoriesDropdown();
+        renderAllChannels();
+        renderFavorites();
+      }
+    }
+
+    // Auto-skip after a failure as well (if this wasn't already an auto-skip terminal state)
+    if (!opts.fromAutoSkip && state.selectedChannel) {
+      const key = getCleanStreamKey(state.selectedChannel.url);
+      if (key) state.autoSkipTriedKeys.add(key);
+      const nextChannel = getNextAutoSkipChannel(state.selectedChannel);
+      if (nextChannel) {
+        playChannel(nextChannel, { fromAutoSkip: true });
+      }
+    }
   }
 
   function togglePlayPause() {
-    if (elements.player.paused) {
-      elements.player.play().catch(() => {});
+    if (elements.player.paused || elements.player.ended) {
+      const playPromise = elements.player.play();
+      // Reflect intended state immediately for responsive UI.
+      updatePlayPauseButton(true);
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          // Revert if playback could not start.
+          updatePlayPauseButton(!elements.player.paused);
+        });
+      }
     } else {
       elements.player.pause();
+      updatePlayPauseButton(false);
     }
   }
 
   function updatePlayPauseButton(playing) {
+    const isPlaying = !!playing;
     const iconPlay = elements.playPauseBtn.querySelector('.icon-play');
     const iconPause = elements.playPauseBtn.querySelector('.icon-pause');
     if (iconPlay && iconPause) {
-      iconPlay.hidden = playing;
-      iconPause.hidden = !playing;
+      iconPlay.hidden = isPlaying;
+      iconPause.hidden = !isPlaying;
+      iconPlay.style.setProperty('display', isPlaying ? 'none' : 'block', 'important');
+      iconPause.style.setProperty('display', isPlaying ? 'block' : 'none', 'important');
     }
+    elements.playPauseBtn.classList.toggle('is-playing', isPlaying);
+    elements.playPauseBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    elements.playPauseBtn.setAttribute('aria-label', isPlaying ? 'Pause' : 'Play');
+    elements.playPauseBtn.title = isPlaying ? 'Pause (Space / K)' : 'Play (Space / K)';
   }
 
   function toggleMute() {
-    state.isMuted = !elements.player.muted;
-    elements.player.muted = state.isMuted;
+    const nextMuted = !elements.player.muted;
+    elements.player.muted = nextMuted;
+
+    // If user unmutes while volume is at 0, restore an audible level.
+    if (!nextMuted && elements.player.volume === 0) {
+      elements.player.volume = 1;
+    }
+
+    state.isMuted = elements.player.muted || elements.player.volume === 0;
     updateMuteButton(state.isMuted);
   }
 
   function updateMuteButton(muted) {
+    const isMuted = !!muted;
     const iconUnmuted = elements.muteBtn.querySelector('.icon-unmuted');
     const iconMuted = elements.muteBtn.querySelector('.icon-muted');
     if (iconUnmuted && iconMuted) {
-      iconUnmuted.hidden = muted;
-      iconMuted.hidden = !muted;
+      iconUnmuted.hidden = isMuted;
+      iconMuted.hidden = !isMuted;
+      iconUnmuted.style.setProperty('display', isMuted ? 'none' : 'block', 'important');
+      iconMuted.style.setProperty('display', isMuted ? 'block' : 'none', 'important');
     }
+    elements.muteBtn.classList.toggle('is-muted', isMuted);
+    elements.muteBtn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
+    elements.muteBtn.setAttribute('aria-label', isMuted ? 'Unmute' : 'Mute');
+    elements.muteBtn.title = isMuted ? 'Unmute (M)' : 'Mute (M)';
   }
 
   function toggleFullscreen() {
@@ -823,7 +1096,8 @@
   });
 
   function playAdjacentChannel(offset) {
-    const list = state.activeTab === 'favorites' ? getFilteredFavorites() : getFilteredChannels();
+    clearLoadTimeout();
+    const list = (state.activeTab === 'favorites' ? getFilteredFavorites() : getFilteredChannels()).filter((ch) => !(state.hideBrokenChannels && isBrokenChannel(ch)));
     if (list.length === 0) return;
 
     let idx = state.currentChannelIndex;
@@ -886,6 +1160,7 @@
     const category = state.currentCategory;
 
     return state.channels.filter((ch) => {
+      if (state.hideBrokenChannels && isBrokenChannel(ch)) return false;
       const matchCat = category === 'All' || ch.group === category;
       if (!matchCat) return false;
       if (!query) return true;
@@ -945,8 +1220,8 @@
     elements.allChannelsCount.textContent = `${filtered.length} Channels`;
 
     const frag = document.createDocumentFragment();
-    for (const channel of filtered) {
-      frag.appendChild(createChannelCard(channel));
+    for (let i = 0; i < filtered.length; i++) {
+      frag.appendChild(createChannelCard(filtered[i], i + 1));
     }
     elements.allChannelsList.innerHTML = '';
     elements.allChannelsList.appendChild(frag);
@@ -954,13 +1229,22 @@
     updateActiveChannelHighlights();
   }
 
-  function createChannelCard(channel) {
+  function createChannelCard(channel, number) {
     const card = document.createElement('div');
     card.className = 'channel-card';
     card.setAttribute('role', 'listitem');
     card.dataset.url = channel.url;
 
     const isFav = isFavorite(channel);
+
+    // Left Channel Number (standard IPTV)
+    if (number && number > 0) {
+      const numWrap = document.createElement('div');
+      numWrap.className = 'channel-number';
+      numWrap.textContent = String(number).padStart(2, '0');
+      numWrap.setAttribute('aria-hidden', 'true');
+      card.appendChild(numWrap);
+    }
 
     // Left Logo / Monogram
     const logoWrap = document.createElement('div');
@@ -1124,11 +1408,13 @@
   function openCategoryMenu() {
     elements.categoryMenu.hidden = false;
     elements.categoryPickerBtn.setAttribute('aria-expanded', 'true');
+    elements.categoryPickerBtn.closest('.category-dropdown-wrapper').classList.add('has-popover');
   }
 
   function closeCategoryMenu() {
     elements.categoryMenu.hidden = true;
     elements.categoryPickerBtn.setAttribute('aria-expanded', 'false');
+    elements.categoryPickerBtn.closest('.category-dropdown-wrapper').classList.remove('has-popover');
   }
 
   // ---------------------------------------------------------------------------
@@ -1173,8 +1459,9 @@
 
   function getFilteredFavorites() {
     const q = state.favSearchQuery.toLowerCase().trim();
-    if (!q) return state.favorites;
     return state.favorites.filter((ch) => {
+      if (state.hideBrokenChannels && isBrokenChannel(ch)) return false;
+      if (!q) return true;
       return (
         ch.name.toLowerCase().includes(q) ||
         (ch.group && ch.group.toLowerCase().includes(q)) ||
@@ -1207,8 +1494,8 @@
     }
 
     const frag = document.createDocumentFragment();
-    for (const channel of filtered) {
-      frag.appendChild(createChannelCard(channel));
+    for (let i = 0; i < filtered.length; i++) {
+      frag.appendChild(createChannelCard(filtered[i], i + 1));
     }
     elements.favChannelsList.innerHTML = '';
     elements.favChannelsList.appendChild(frag);
@@ -1276,13 +1563,27 @@
       sourceNote = region.liveTv && region.iptvOrg ? '2 sources' : region.liveTv ? 'LiveTV' : 'iptv-org';
     }
 
-    btn.innerHTML = `
-      <div class="country-item-left">
-        <span class="country-item-emoji">${region.flag}</span>
-        <span class="country-item-name">${escapeHtml(region.name)}</span>
-      </div>
-      ${sourceNote ? `<span class="country-item-badge">${sourceNote}</span>` : ''}
-    `;
+    const left = document.createElement('div');
+    left.className = 'country-item-left';
+
+    const flag = document.createElement('span');
+    flag.className = 'country-item-emoji';
+    renderRegionFlag(flag, region, 'country-flag-img');
+
+    const name = document.createElement('span');
+    name.className = 'country-item-name';
+    name.textContent = region.name;
+
+    left.appendChild(flag);
+    left.appendChild(name);
+    btn.appendChild(left);
+
+    if (sourceNote) {
+      const badge = document.createElement('span');
+      badge.className = 'country-item-badge';
+      badge.textContent = sourceNote;
+      btn.appendChild(badge);
+    }
 
     btn.addEventListener('click', () => {
       selectCountry(region.name);
@@ -1299,7 +1600,7 @@
 
     const region = SUPPORTED_REGIONS.find((r) => r.name === countryName);
     if (region) {
-      elements.countryFlagEmoji.textContent = region.flag;
+      renderRegionFlag(elements.countryFlagEmoji, region, 'region-flag-img');
       elements.countryLabel.textContent = region.name;
     }
 
@@ -1314,6 +1615,16 @@
     // Built-in toggles
     elements.toggleIptvOrg.checked = state.enabledSources.iptvOrg;
     elements.toggleLiveTvCollector.checked = state.enabledSources.liveTvCollector;
+    if (elements.toggleHideBrokenChannels) {
+      elements.toggleHideBrokenChannels.checked = !!state.hideBrokenChannels;
+      elements.toggleHideBrokenChannels.addEventListener('change', () => {
+        state.hideBrokenChannels = elements.toggleHideBrokenChannels.checked;
+        saveHideBrokenChannels();
+        renderCategoriesDropdown();
+        renderAllChannels();
+        renderFavorites();
+      });
+    }
 
     updateSourceMergeStatus();
 
@@ -1332,7 +1643,11 @@
     });
 
     // Populate country scope options in Add Custom Source modal
-    elements.customSourceScope.innerHTML = '<option value="all">All Countries (Merge)</option>';
+    elements.customSourceScope.innerHTML = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = '🌍 All Countries (Merge)';
+    elements.customSourceScope.appendChild(allOpt);
     for (const region of SUPPORTED_REGIONS) {
       const opt = document.createElement('option');
       opt.value = region.name;
@@ -1668,7 +1983,7 @@
     // Set initial country flag & label
     const region = SUPPORTED_REGIONS.find((r) => r.name === state.selectedCountry) || SUPPORTED_REGIONS[0];
     state.selectedCountry = region.name;
-    elements.countryFlagEmoji.textContent = region.flag;
+    renderRegionFlag(elements.countryFlagEmoji, region, 'region-flag-img');
     elements.countryLabel.textContent = region.name;
 
     updateFavoriteBadges();
