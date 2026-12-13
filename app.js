@@ -70,14 +70,14 @@
 
   // Vibrant Gradient Palettes for Monogram Fallback Badges
   const MONOGRAM_GRADIENTS = [
-    'linear-gradient(135deg, #7C4DFF 0%, #448AFF 100%)',
-    'linear-gradient(135deg, #9D75FF 0%, #E040FB 100%)',
-    'linear-gradient(135deg, #FF3358 0%, #FF6E40 100%)',
-    'linear-gradient(135deg, #00C853 0%, #64DD17 100%)',
-    'linear-gradient(135deg, #00B0FF 0%, #00E5FF 100%)',
-    'linear-gradient(135deg, #651FFF 0%, #3D5AFE 100%)',
-    'linear-gradient(135deg, #F59E0B 0%, #FF5722 100%)',
-    'linear-gradient(135deg, #00BFA5 0%, #1DE9B6 100%)'
+    'linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%)',
+    'linear-gradient(135deg, #A78BFA 0%, #22D3EE 100%)',
+    'linear-gradient(135deg, #FB2C50 0%, #F97316 100%)',
+    'linear-gradient(135deg, #10B981 0%, #34D399 100%)',
+    'linear-gradient(135deg, #0EA5E9 0%, #22D3EE 100%)',
+    'linear-gradient(135deg, #6366F1 0%, #F472B6 100%)',
+    'linear-gradient(135deg, #F59E0B 0%, #F472B6 100%)',
+    'linear-gradient(135deg, #14B8A6 0%, #A78BFA 100%)'
   ];
 
   // ---------------------------------------------------------------------------
